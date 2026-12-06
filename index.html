@@ -176,31 +176,41 @@
 
   /* ==== HTB-Druckvorlage: 20 Karten pro A4 ==== */
   #druck { display: none; }
-  @page { size: A4; margin: 8mm; }
+  #druck.offen { display: block; position: fixed; inset: 0; z-index: 70; background: rgba(20,30,60,.55); overflow: auto; padding: 12px 10px 40px; }
+  .druck-navi { position: sticky; top: 0; text-align: center; padding: 10px; background: rgba(255,255,255,.96); border-radius: 12px; margin-bottom: 14px; box-shadow: 0 2px 10px rgba(0,0,0,.2); }
+  .druck-navi button { border: none; border-radius: 999px; padding: 10px 22px; font-weight: 700; cursor: pointer; margin: 0 5px; font-size: .85rem; }
+  .druck-navi .ja { background: linear-gradient(90deg, #0039a6, #d52b1e); color: #fff; }
+  .druck-navi .nein { border: 1.5px solid #d8e0f0; background: #fff; color: #0039a6; }
+  @media screen {
+    #druck .druckseite { width: 190mm; min-height: 277mm; background: #fff; margin: 0 auto 16px; padding: 10mm; box-sizing: border-box; box-shadow: 0 4px 18px rgba(0,0,0,.28); }
+  }
+  @page { size: A4; margin: 10mm; }
   @media print {
     header, .wrap, #konfetti { display: none !important; }
     body { background: #fff; }
-    #druck { display: block; font-family: 'Segoe UI', system-ui, sans-serif; }
-    .druckseite { break-after: page; page-break-after: always; break-inside: avoid; }
+    #druck { display: block !important; position: static !important; background: none; padding: 0; overflow: visible; font-family: 'Segoe UI', system-ui, sans-serif; }
+    .druck-navi { display: none !important; }
+    .druckseite { page-break-after: always; }
     .druckseite:last-child { page-break-after: auto; }
   }
   .druckkopf {
     display: flex; align-items: center; justify-content: space-between;
-    border-bottom: 2.5px solid #0039a6; padding-bottom: 4px; margin-bottom: 8px;
+    border-bottom: 2.5px solid #0039a6; padding-bottom: 3px; margin-bottom: 4px;
+    height: 9mm; overflow: hidden;   /* feste Höhe: Kopf kann nie wachsen und eine Seite überlaufen lassen */
   }
   .druckkopf .titel { font-size: 13pt; font-weight: 800; color: #0039a6; }
   .druckkopf .titel .ru { color: #d52b1e; font-weight: 700; }
   .druckkopf .thema { font-size: 9pt; color: #5b6785; text-align: right; line-height: 1.35; }
   .druckraster {
-    display: grid; grid-template-columns: repeat(5, 33mm); gap: 1.2mm;
+    display: grid; grid-template-columns: repeat(5, 35mm); gap: 1mm 1.2mm;
   }
   .druckkarte {
-    width: 33mm; height: 63mm; padding: 4mm 2.5mm 3mm;
+    width: 35mm; height: 60mm; padding: 4mm 2.5mm 3mm;
     border: 1px dashed #b8c4de; border-radius: 1.5mm;
     display: flex; flex-direction: column; text-align: center; overflow: hidden;
   }
-  .druckkarte .kpf { font-size: 5.5pt; font-weight: 700; letter-spacing: 1px; color: #8b95ab;
-    text-transform: uppercase; padding-bottom: 1.2mm; border-bottom: 0.5px solid #d8e0f0; }
+  .druckkarte .kpf { font-size: 5pt; font-weight: 700; letter-spacing: .5px; color: #8b95ab;
+    text-transform: uppercase; white-space: nowrap; padding-bottom: 1.2mm; border-bottom: 0.5px solid #d8e0f0; }
   .druckkarte .ru { font-size: 10pt; font-weight: 800; color: #1a2440; line-height: 1.2; margin-top: 9mm; }
   .druckkarte .lat { font-size: 6.5pt; font-style: italic; color: #8b95ab; line-height: 1.2; margin-top: 0.8mm; }
   .druckkarte .strich { width: 14mm; height: 0; border-top: 1.2px solid #d52b1e; margin: 1.8mm auto; }
@@ -210,7 +220,7 @@
     content: ""; display: block; width: 12mm; height: 0.6mm;
     margin: 0 auto 0.8mm; background: linear-gradient(90deg, #0039a6 50%, #d52b1e 50%);
   }
-  .druckfuss { margin-top: 6px; font-size: 7pt; color: #8b95ab; text-align: center; }
+  .druckfuss { margin-top: 3px; font-size: 7pt; color: #8b95ab; text-align: center; height: 3.5mm; overflow: hidden; }
 </style>
 </head>
 <body>
@@ -218,7 +228,7 @@
   <div class="flagge"></div>
   <div class="kopf">
     <button id="epKnopf" class="ep" title="Ella Pinorella · Teil 2">EP</button>
-    <h1>Russisch Lern-App 🇷🇺<small>Русский для тебя · EP 2<br>Version 1.0.1</small></h1>
+    <h1>Russisch Lern-App 🇷🇺<small>Русский для тебя · EP 2<br>Version 1.0.4</small></h1>
     <button id="btnStart">Startseite</button>
   </div>
 </header>
@@ -706,10 +716,10 @@ function druckeHTB() {
       var teil = t.karten.slice(i, i + 20);
       html += '<div class="druckseite"><div class="druckkopf">' +
         '<div class="titel">🇷🇺 Russisch Lern-App 2 <span class="ru">· Русский для тебя</span></div>' +
-        '<div class="thema"><b>EP 2</b><br>' + t.ico + ' ' + t.de + ' · ' + t.ru + '<br>Karten ' + (n + 1) + '–' + (n + teil.length) + ' von ' + gesamt + '</div></div>' +
+        '<div class="thema"><b>EP 2</b> · ' + t.ico + ' ' + t.de + ' · ' + t.ru + '<br>Karten ' + (n + 1) + '–' + (n + teil.length) + ' von ' + gesamt + '</div></div>' +
         '<div class="druckraster">';
       teil.forEach(function(k) {
-        html += '<div class="druckkarte"><div class="kpf">Русский · Deutsch</div><div class="ru">' + k[0] +
+        html += '<div class="druckkarte"><div class="kpf">Русский · Deutsch · EP2</div><div class="ru">' + k[0] +
           '</div><div class="lat">' + k[1] + '</div><div class="strich"></div><div class="de">' + k[2] +
           '</div><div class="num">Karte ' + (n + 1) + '</div></div>';
         n++;
@@ -718,13 +728,15 @@ function druckeHTB() {
       html += '</div><div class="druckfuss">Eine Lern-App von Katharina Schütz · Schneiden entlang der gestrichelten Linien</div></div>';
     }
   });
-  d.innerHTML = html;
-  // Hinweis anzeigen (in der Canvas-Vorschau kann der Druckdialog blockiert sein)
-  var toast = document.getElementById("druckToast");
-  toast.textContent = "🖨 HTB-Druckvorlage erstellt: 8 DIN-A4-Seiten à 20 Karten. Öffnet sich der Druckdialog nicht (z. B. in der Vorschau), bitte die App exportieren und im Browser öffnen.";
-  toast.classList.add("sichtbar");
-  setTimeout(function(){ toast.classList.remove("sichtbar"); }, 6000);
-  try { window.print(); } catch (e) { /* Vorschau blockiert evtl. den Druck */ }
+  d.innerHTML = '<div class="druck-navi"><button class="ja" id="jetztDrucken">🖨 Jetzt drucken</button><button class="nein" id="druckSchliessen">Schließen, ohne zu drucken</button></div>' + html;
+  d.classList.add("offen");
+  var jetztDrucken = document.getElementById("jetztDrucken");
+  jetztDrucken.addEventListener("click", function(){
+    d.classList.remove("offen");           /* Overlay schließen – Druck läuft wie beim bewährten EP1-Flow */
+    window.print();
+  });
+  window.addEventListener("afterprint", function(){ d.classList.add("offen"); });
+  document.getElementById("druckSchliessen").addEventListener("click", function(){ d.classList.remove("offen"); d.innerHTML = ""; });
 }
 </script>
 </body>
